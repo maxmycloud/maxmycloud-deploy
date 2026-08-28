@@ -96,11 +96,15 @@ You'll get an email from us confirming the listing is live in each account.
 
 ### 1.2 · Install the Native App
 
-In Snowsight, sign in as an admin who can install applications:
+In Snowsight, sign in as an admin who can install applications.
 
-1. Navigate to **Data Products → Apps** in the left navigation.
-2. Under **Recently Shared**, find **Monitor Center (MaxMyCloud)**.
-3. Click **Get**, review the privileges, then **Install**.
+**Step 1 — Locate and download.** Navigate to **Data Products → Apps** in the left navigation. Under **Recently Shared with You**, find **Monitor Center (MaxMyCloud)** and click **Get**. This adds the listing to your account; it does not install the app yet.
+
+**Step 2 — Install.** Once the download completes, the app appears under **Installed Apps**. Click **Monitor Center** to begin installation. When prompted, select `SNOWFLAKE_INSIGHT` (this is a tab across the top of the Monitor Center page — see screenshot), then click **Grant Privileges** and **Allow** at each of the two authorization prompts.
+
+![Snowsight — SNOWFLAKE_INSIGHT tab on the Monitor Center page](native-app-snowflake-insight-tab.png)
+
+**Step 3 — Confirm.** Installation usually completes in under 30 seconds — a green checkmark on the app tile indicates success. The initial Data Refresh starts automatically in the background; you can click **Check Status** to monitor progress, but it's safe to close the app window at this point.
 
 Snowflake creates the application (default name: `monitor_center`). It's now running inside your account.
 
@@ -117,6 +121,14 @@ GRANT IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE        TO ROLE maxmycloud_role;
 ```
 
 Replace `your_warehouse` with the warehouse you want MaxMyCloud to use for its own queries. A small warehouse (X-Small or Small) is usually sufficient.
+
+**For each end-user who will sign in via SSO**, also grant them this role in Snowflake so their SSO session has permission to query the Native App:
+
+```sql
+GRANT ROLE maxmycloud_role TO USER <snowflake_username>;
+```
+
+You can run this now for known users, or as you invite them (see Part 3.5). Without this grant, SSO sign-in succeeds but the UI hits permission errors as soon as it tries to query Snowflake on the user's behalf.
 
 ### 1.4 · Create the Snowflake service user (key-pair auth)
 
@@ -150,6 +162,14 @@ GRANT ROLE maxmycloud_role TO USER maxmycloud;
 ```sql
 ALTER USER maxmycloud SET RSA_PUBLIC_KEY='MIIBIjANBgkqh...';
 ```
+
+Verify the key attached correctly:
+
+```sql
+DESC USER maxmycloud;
+```
+
+Confirm the `RSA_PUBLIC_KEY_FP` value in the output is non-empty. An empty fingerprint means the paste dropped the header/footer or introduced a line break — redo the copy from `rsa_key.pub` and re-run the `ALTER USER`.
 
 **Summary of what you've now created for this account** — the Native App, the role + grants, and a key-pair service user. Repeat Part 1 for each additional Snowflake account you want MaxMyCloud to monitor. Gather these for Part 3 (Add Account form):
 
@@ -457,12 +477,13 @@ Still signed in as the customer admin, navigate to **Settings → Accounts → A
 | Snowflake account URL | `https://<org>-<acct>.snowflakecomputing.com` from Part 1.1 |
 | Warehouse | The warehouse granted in Part 1.3 |
 | Service username | `maxmycloud` (or whatever you named it in Part 1.4) |
+| User Role | `maxmycloud_role` (default) — the role created in Part 1.3 |
 | Private key | Contents of `rsa_key.p8` from Part 1.4 |
 | OAuth client id + secret | From § 3.2 above |
 
 Click **Test Connection** to verify the key-pair and OAuth values, then **Save**.
 
-After the first Snowflake account with a key-pair is added, the UI auto-navigates to the Users page so you can invite the human users who will sign in via SSO.
+The account appears in your account list. Head to **Settings → Users** next (§ 3.5) to invite the humans who will sign in via SSO.
 
 ### 3.4 · Adding more Snowflake accounts
 
@@ -470,7 +491,15 @@ Any additional Snowflake accounts are self-service — the same procedure as § 
 
 ### 3.5 · Inviting more users
 
-**Settings → Users → Add User** in the UI. Invited users sign in through Snowflake SSO — as long as they have a Snowflake account with the OAuth integration enabled, they can log in. You control UI-level role at invite time.
+**In MaxMyCloud:** navigate to **Settings → Users → Add User**. You control UI-level role at invite time.
+
+**In Snowflake (once per invited user):** grant them the `maxmycloud_role` role you created in Part 1.3, so their SSO sign-in has permission to query the Native App:
+
+```sql
+GRANT ROLE maxmycloud_role TO USER <snowflake_username>;
+```
+
+Without this grant, the invited user can complete SSO but hits permission errors as soon as the UI tries to query Snowflake on their behalf.
 
 ---
 
