@@ -72,4 +72,6 @@ ENV NODE_ENV=production \
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
     CMD node -e "require('http').get('http://127.0.0.1:3000/', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))"
 
-CMD ["node", ".output/server/index.mjs"]
+# Keep-alive longer than the load balancer's idle timeout (see the file).
+COPY --chown=app:app deployment/keepalive-preload.mjs /app/keepalive-preload.mjs
+CMD ["node", "--import", "/app/keepalive-preload.mjs", ".output/server/index.mjs"]
