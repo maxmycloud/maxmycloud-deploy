@@ -5,7 +5,9 @@
 # Run:     docker run --rm -p 3000:3000 --env-file .env.production maxmycloud
 
 # ─── Stage 1: build ─────────────────────────────────────────────────────
-FROM node:22-slim AS builder
+# Base image from AWS ECR Public (the Docker Official Image, mirrored): no Docker Hub login or pull limit in the
+# build (2026-12-16: QA builds failed with Docker Hub 401/429 from credentials preset on older GitHub runner images)
+FROM public.ecr.aws/docker/library/node:22-slim AS builder
 WORKDIR /app
 
 # Copy dependency manifests first for better layer caching
@@ -17,7 +19,7 @@ COPY . .
 RUN npm run build
 
 # ─── Stage 2: runtime ───────────────────────────────────────────────────
-FROM node:22-slim AS runtime
+FROM public.ecr.aws/docker/library/node:22-slim AS runtime
 WORKDIR /app
 
 # Non-root user for defense-in-depth
@@ -48,7 +50,10 @@ ARG BUILD_BRANCH=unknown
 ARG BUILD_TIME=unknown
 ARG BUILD_DIRTY=false
 ARG IMAGE_TAG=unknown
-ENV BUILD_COMMIT=$BUILD_COMMIT \
+# Release number shown in the UI (sidebar) for custom installs, e.g. v0.3.112.
+ARG APP_VERSION=
+ENV APP_VERSION=$APP_VERSION \
+    BUILD_COMMIT=$BUILD_COMMIT \
     BUILD_BRANCH=$BUILD_BRANCH \
     BUILD_TIME=$BUILD_TIME \
     BUILD_DIRTY=$BUILD_DIRTY \
