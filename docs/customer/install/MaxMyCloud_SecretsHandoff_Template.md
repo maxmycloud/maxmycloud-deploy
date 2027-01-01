@@ -10,8 +10,8 @@ Values are grouped by **who provides them** so you know which fields you fill in
 
 | Env var | Value for your install |
 |---|---|
-| `NUXT_PUBLIC_TENANT_CLIENT_ID` | *(MaxMyCloud will send per-customer, e.g. `aig-poc`)* |
-| `NUXT_PUBLIC_TENANT_DISPLAY_NAME` | *(MaxMyCloud will send, e.g. `AIG`)* — displayed on the login screen and inside authenticator apps for MFA |
+| `NUXT_PUBLIC_TENANT_CLIENT_ID` | *(MaxMyCloud will send per-customer, e.g. `acme-poc`)* |
+| `NUXT_PUBLIC_TENANT_DISPLAY_NAME` | *(MaxMyCloud will send, e.g. `Acme`)* — displayed on the login screen and inside authenticator apps for MFA |
 | Container image | `ghcr.io/maxmycloud/maxmycloud-ui:<tag>` — MaxMyCloud will pin you to a specific release |
 
 ---
